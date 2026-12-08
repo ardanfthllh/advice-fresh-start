@@ -65,10 +65,19 @@ def validate(line: str) -> None:
         raise ValueError("entry must not be only white space")
     if "\n" in line or "\r" in line:
         raise ValueError("entry must be a single line")
+    # Control characters would break the single-line UTF-8 text the
+    # gate expects, so refuse them outright.
+    if any(ord(ch) < 0x20 for ch in line):
+        raise ValueError("entry must not contain control characters")
+
+
+def normalise(line: str) -> str:
+    """Collapse runs of whitespace to single spaces, trim the ends."""
+    return " ".join(line.split())
 
 
 def main() -> int:
-    line = ADVICE
+    line = normalise(ADVICE)
     validate(line)
 
     out_dir = resolve_output_dir()
